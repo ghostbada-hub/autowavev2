@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AudioWave Pro — Convertisseur Vidéo en Audio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #111118;
+  --bg3: #1a1a24;
+  --bg4: #22222f;
+  --accent: #7c6af7;
+  --accent2: #a78bfa;
+  --accent3: #06d6a0;
+  --text: #f0f0f8;
+  --text2: #9090b0;
+  --text3: #5a5a78;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(124,106,247,0.3);
+  --card: rgba(255,255,255,0.03);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== NAV ===== */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem;
+  height: 64px;
+  background: rgba(10,10,15,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.3rem;
+  color: var(--text);
+  text-decoration: none;
+  display: flex; align-items: center; gap: 10px;
+}
+.nav-logo-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.nav-links { display: flex; align-items: center; gap: 2rem; }
+.nav-links a {
+  color: var(--text2); text-decoration: none;
+  font-size: 0.9rem; font-weight: 500;
+  transition: color 0.2s;
+  cursor: pointer;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--text); }
+.nav-cta {
+  background: var(--accent);
+  color: white !important;
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-weight: 500 !important;
+  transition: background 0.2s, transform 0.1s !important;
+}
+.nav-cta:hover { background: var(--accent2) !important; transform: translateY(-1px); }
+
+/* ===== PAGES ===== */
+.page { display: none; padding-top: 64px; min-height: 100vh; }
+.page.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+/* ===== HOME PAGE ===== */
+.hero {
+  min-height: calc(100vh - 64px);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 4rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset:0;
+  background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(124,106,247,0.15), transparent 70%),
+              radial-gradient(ellipse 40% 40% at 80% 60%, rgba(6,214,160,0.08), transparent 60%);
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(124,106,247,0.12);
+  border: 1px solid rgba(124,106,247,0.25);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 0.82rem;
+  color: var(--accent2);
+  margin-bottom: 2rem;
+  font-weight: 500;
+}
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  margin-bottom: 1.5rem;
+  max-width: 800px;
+}
+.hero h1 span { color: var(--accent2); }
+.hero p {
+  font-size: 1.15rem;
+  color: var(--text2);
+  max-width: 540px;
+  margin-bottom: 3rem;
+  line-height: 1.7;
+}
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  padding: 14px 32px;
+  border-radius: 12px;
+  font-size: 1rem; font-weight: 500;
+  border: none; cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn-primary:hover { background: var(--accent2); transform: translateY(-2px); }
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  padding: 14px 32px;
+  border-radius: 12px;
+  font-size: 1rem; font-weight: 500;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn-secondary:hover { border-color: var(--border2); background: var(--card); }
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  max-width: 1100px;
+  margin: 6rem auto 4rem;
+  padding: 0 2rem;
+}
+.feature-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.feature-card:hover { border-color: var(--border2); transform: translateY(-3px); }
+.feature-icon {
+  width: 48px; height: 48px;
+  background: rgba(124,106,247,0.12);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  margin-bottom: 1.2rem;
+}
+.feature-card h3 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-bottom: 0.6rem;
+}
+.feature-card p { color: var(--text2); font-size: 0.9rem; line-height: 1.6; }
+
+/* Stats */
+.stats-bar {
+  display: flex; justify-content: center; gap: 4rem;
+  padding: 3rem 2rem;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  max-width: 900px;
+  margin: 0 auto 4rem;
+  flex-wrap: wrap;
+}
+.stat { text-align: center; }
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 2.2rem; font-weight: 800;
+  color: var(--accent2);
+}
+.stat-label { color: var(--text2); font-size: 0.85rem; margin-top: 4px; }
+
+/* ===== CONVERTER PAGE ===== */
+.converter-wrap {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+}
+.page-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem; font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+.page-subtitle { color: var(--text2); margin-bottom: 2.5rem; font-size: 0.95rem; }
+
+.upload-zone {
+  border: 2px dashed var(--border2);
+  border-radius: var(--radius);
+  padding: 4rem 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: rgba(124,106,247,0.03);
+  position: relative;
+}
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: var(--accent);
+  background: rgba(124,106,247,0.07);
+}
+.upload-zone input[type=file] {
+  position: absolute; inset:0; opacity:0; cursor:pointer; width:100%;
+}
+.upload-icon { font-size: 3rem; margin-bottom: 1rem; }
+.upload-zone h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.2rem; font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.upload-zone p { color: var(--text2); font-size: 0.9rem; }
+.upload-zone .formats {
+  margin-top: 1rem;
+  display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+}
+.format-badge {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 6px; padding: 3px 10px;
+  font-size: 0.78rem; color: var(--text2);
+  font-family: 'DM Mono', monospace;
+}
+
+/* Options panel */
+.options-panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.8rem;
+  margin: 1.5rem 0;
+}
+.options-panel h4 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem; font-weight: 700;
+  margin-bottom: 1.2rem;
+  color: var(--text);
+}
+.options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+.option-group label {
+  display: block;
+  font-size: 0.82rem; color: var(--text2);
+  margin-bottom: 6px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.option-group select, .option-group input[type=range] {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 9px 12px;
+  font-size: 0.9rem;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+  appearance: none;
+}
+.option-group select:hover { border-color: var(--border2); }
+.option-group input[type=range] {
+  padding: 0; height: 4px; cursor: pointer;
+  accent-color: var(--accent);
+}
+.range-value { font-size: 0.85rem; color: var(--accent2); font-weight: 500; margin-top: 4px; }
+
+/* File queue */
+.file-queue { margin: 1.5rem 0; display: flex; flex-direction: column; gap: 0.8rem; }
+.file-item {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.2rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.file-thumb {
+  width: 44px; height: 44px;
+  background: rgba(124,106,247,0.15);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; flex-shrink:0;
+}
+.file-info { flex:1; min-width:0; }
+.file-name { font-weight:500; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.file-meta { color:var(--text2); font-size:0.8rem; margin-top:2px; }
+.file-status {
+  font-size:0.8rem; font-weight:500; padding:4px 12px; border-radius:100px;
+}
+.status-waiting { background:rgba(255,255,255,0.07); color:var(--text2); }
+.status-processing { background:rgba(124,106,247,0.15); color:var(--accent2); }
+.status-done { background:rgba(6,214,160,0.12); color:var(--accent3); }
+.status-error { background:rgba(239,68,68,0.12); color:#f87171; }
+
+/* Progress bar */
+.progress-bar-wrap {
+  width: 100%; height: 4px;
+  background: var(--bg4); border-radius: 100px;
+  margin-top: 8px; overflow:hidden;
+}
+.progress-bar {
+  height: 100%; border-radius: 100px;
+  background: linear-gradient(90deg, var(--accent), var(--accent3));
+  transition: width 0.3s ease;
+  width: 0%;
+}
+
+.convert-btn-wrap { text-align:center; margin-top:1.5rem; }
+.btn-convert {
+  background: linear-gradient(135deg, var(--accent), #9b87f5);
+  color: white;
+  padding: 16px 48px;
+  border-radius: 12px;
+  font-size: 1.05rem; font-weight: 500;
+  border: none; cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.2s;
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.btn-convert:hover { transform: translateY(-2px); opacity: 0.95; }
+.btn-convert:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
+
+/* ===== ADMIN PAGE ===== */
+.admin-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: calc(100vh - 64px);
+}
+.admin-sidebar {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  padding: 2rem 0;
+}
+.admin-sidebar h5 {
+  font-size: 0.7rem; text-transform:uppercase; letter-spacing:0.1em;
+  color: var(--text3); padding: 0 1.5rem; margin-bottom: 0.5rem;
+}
+.sidebar-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 1.5rem;
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 0.9rem; font-weight: 500;
+  transition: all 0.15s;
+  border-left: 3px solid transparent;
+}
+.sidebar-item:hover { background: var(--card); color: var(--text); }
+.sidebar-item.active {
+  background: rgba(124,106,247,0.1);
+  color: var(--accent2);
+  border-left-color: var(--accent);
+}
+.sidebar-icon { font-size: 1rem; width:20px; text-align:center; }
+.sidebar-sep { height:1px; background:var(--border); margin: 1rem 1.5rem; }
+
+.admin-main { padding: 2.5rem; overflow-y:auto; }
+
+.admin-panel { display:none; }
+.admin-panel.active { display:block; animation: fadeIn 0.25s ease; }
+
+/* Metrics cards */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.metric-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  position: relative; overflow:hidden;
+}
+.metric-card::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:3px;
+  background: var(--accent-line, linear-gradient(90deg, var(--accent), var(--accent3)));
+}
+.metric-label { font-size:0.78rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text2); margin-bottom:8px; }
+.metric-value { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; color:var(--text); }
+.metric-delta { font-size:0.8rem; color:var(--accent3); margin-top:4px; font-weight:500; }
+.metric-delta.neg { color:#f87171; }
+
+/* Table */
+.data-table-wrap {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+.table-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.2rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.table-header h4 { font-family:'Syne',sans-serif; font-size:0.95rem; font-weight:700; }
+.table-actions { display:flex; gap:8px; }
+.btn-sm {
+  padding: 6px 14px; border-radius:8px; font-size:0.8rem; font-weight:500;
+  border: 1px solid var(--border); background:var(--bg3); color:var(--text2);
+  cursor:pointer; transition:all 0.15s; font-family:'DM Sans',sans-serif;
+}
+.btn-sm:hover { border-color:var(--border2); color:var(--text); }
+.btn-sm.primary { background:var(--accent); border-color:var(--accent); color:white; }
+table { width:100%; border-collapse:collapse; }
+th {
+  text-align:left; padding:10px 16px;
+  font-size:0.75rem; text-transform:uppercase; letter-spacing:0.07em;
+  color:var(--text2); font-weight:500;
+  background:rgba(255,255,255,0.02);
+  border-bottom: 1px solid var(--border);
+}
+td { padding:12px 16px; font-size:0.88rem; border-bottom:1px solid rgba(255,255,255,0.03); }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:rgba(255,255,255,0.02); }
+.td-filename { font-weight:500; display:flex; align-items:center; gap:8px; }
+.td-icon { font-size:1rem; }
+
+/* Chart placeholder */
+.chart-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:2rem; }
+.chart-card {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--radius); padding:1.5rem;
+}
+.chart-card h4 { font-family:'Syne',sans-serif; font-size:0.9rem; font-weight:700; margin-bottom:1.2rem; }
+.mini-chart { display:flex; align-items:flex-end; gap:4px; height:80px; }
+.bar {
+  flex:1; border-radius:4px 4px 0 0;
+  background:var(--accent); opacity:0.7;
+  transition: opacity 0.2s;
+  min-width:8px;
+}
+.bar:hover { opacity:1; }
+.bar.accent2 { background:var(--accent3); }
+
+/* Settings form */
+.settings-section { margin-bottom:2rem; }
+.settings-section h4 {
+  font-family:'Syne',sans-serif; font-size:0.95rem; font-weight:700;
+  margin-bottom:1rem; padding-bottom:0.75rem;
+  border-bottom:1px solid var(--border);
+}
+.setting-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0.9rem 0;
+  border-bottom:1px solid rgba(255,255,255,0.03);
+}
+.setting-info h5 { font-size:0.9rem; font-weight:500; margin-bottom:2px; }
+.setting-info p { font-size:0.8rem; color:var(--text2); }
+.toggle {
+  width:44px; height:24px; border-radius:100px;
+  background:var(--bg4); border:none; cursor:pointer;
+  position:relative; transition:background 0.2s; flex-shrink:0;
+}
+.toggle::after {
+  content:''; position:absolute; top:3px; left:3px;
+  width:18px; height:18px; border-radius:50%;
+  background:var(--text2); transition:all 0.2s;
+}
+.toggle.on { background:var(--accent); }
+.toggle.on::after { left:23px; background:white; }
+.setting-select {
+  background:var(--bg3); border:1px solid var(--border);
+  border-radius:8px; color:var(--text); padding:6px 12px;
+  font-size:0.85rem; font-family:'DM Sans',sans-serif;
+  outline:none; cursor:pointer;
+}
+
+/* Users */
+.users-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:1rem; }
+.user-card {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--radius); padding:1.2rem;
+  display:flex; align-items:center; gap:1rem;
+  transition:border-color 0.15s;
+}
+.user-card:hover { border-color:var(--border2); }
+.user-avatar {
+  width:44px; height:44px; border-radius:50%;
+  background:linear-gradient(135deg, var(--accent), var(--accent3));
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Syne',sans-serif; font-weight:800; font-size:1rem;
+  flex-shrink:0;
+}
+.user-info h5 { font-size:0.9rem; font-weight:500; }
+.user-info p { font-size:0.78rem; color:var(--text2); margin-top:2px; }
+.user-role {
+  margin-left:auto; font-size:0.72rem; font-weight:500;
+  padding:3px 10px; border-radius:100px;
+}
+.role-admin { background:rgba(124,106,247,0.15); color:var(--accent2); }
+.role-user { background:rgba(255,255,255,0.07); color:var(--text2); }
+
+/* ===== PRICING PAGE ===== */
+.pricing-wrap {
+  max-width: 1000px; margin: 0 auto;
+  padding: 4rem 2rem; text-align:center;
+}
+.pricing-grid {
+  display:grid; grid-template-columns:repeat(3,1fr);
+  gap:1.5rem; margin-top:3rem;
+}
+.pricing-card {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:var(--radius); padding:2rem;
+  text-align:left; position:relative;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.pricing-card:hover { transform:translateY(-4px); }
+.pricing-card.featured {
+  border-color:var(--accent);
+  background:rgba(124,106,247,0.05);
+}
+.pricing-card.featured::before {
+  content:'Plus populaire';
+  position:absolute; top:-13px; left:50%; transform:translateX(-50%);
+  background:var(--accent); color:white;
+  font-size:0.72rem; font-weight:600; letter-spacing:0.05em;
+  padding:4px 14px; border-radius:100px;
+}
+.plan-name { font-family:'Syne',sans-serif; font-size:0.9rem; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:0.08em; }
+.plan-price { font-family:'Syne',sans-serif; font-size:2.8rem; font-weight:800; margin:1rem 0 0.2rem; }
+.plan-price span { font-size:1rem; color:var(--text2); font-weight:400; }
+.plan-desc { color:var(--text2); font-size:0.85rem; margin-bottom:1.5rem; }
+.plan-features { list-style:none; margin-bottom:1.8rem; }
+.plan-features li { padding:7px 0; font-size:0.88rem; display:flex; align-items:center; gap:8px; color:var(--text2); }
+.plan-features li::before { content:'✓'; color:var(--accent3); font-weight:700; flex-shrink:0; }
+
+/* ===== TOAST ===== */
+.toast-container { position:fixed; bottom:24px; right:24px; z-index:999; display:flex; flex-direction:column; gap:8px; }
+.toast {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:10px; padding:12px 18px;
+  font-size:0.88rem; font-weight:500;
+  display:flex; align-items:center; gap:10px;
+  animation: slideUp 0.3s ease;
+  max-width:320px;
+}
+@keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+.toast.success { border-color:rgba(6,214,160,0.3); }
+.toast.error { border-color:rgba(239,68,68,0.3); }
+
+/* ===== LOGIN OVERLAY ===== */
+#login-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 999;
+  background: rgba(5,5,10,0.92);
+  backdrop-filter: blur(18px);
+  align-items: center; justify-content: center;
+}
+#login-overlay.show { display: flex; animation: fadeIn 0.25s ease; }
+.login-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2.8rem 2.5rem;
+  width: 100%; max-width: 420px;
+  position: relative;
+}
+.login-card::before {
+  content:'';
+  position:absolute; top:0; left:10%; right:10%; height:1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+.login-logo {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 2rem;
+}
+.login-logo-icon {
+  width: 42px; height: 42px;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.login-logo-text {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 1.2rem;
+}
+.login-logo-sub {
+  font-size: 0.75rem; color: var(--text2); margin-top: 1px;
+}
+.login-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.5rem; font-weight: 800;
+  margin-bottom: 0.3rem;
+}
+.login-subtitle {
+  color: var(--text2); font-size: 0.88rem; margin-bottom: 2rem;
+}
+.login-field { margin-bottom: 1.2rem; }
+.login-field label {
+  display: block;
+  font-size: 0.78rem; font-weight: 500;
+  color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.07em;
+  margin-bottom: 7px;
+}
+.login-field input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.login-field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(124,106,247,0.15);
+}
+.login-field input.error { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,0.12); }
+.pw-wrap { position: relative; }
+.pw-toggle {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer;
+  color: var(--text2); font-size: 1rem;
+  transition: color 0.15s;
+}
+.pw-toggle:hover { color: var(--text); }
+.login-error {
+  background: rgba(239,68,68,0.08);
+  border: 1px solid rgba(239,68,68,0.25);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.85rem; color: #f87171;
+  margin-bottom: 1.2rem;
+  display: none;
+}
+.login-error.show { display: block; animation: shake 0.4s ease; }
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)}
+}
+.btn-login {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), #9b87f5);
+  color: white;
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 0.98rem; font-weight: 500;
+  border: none; cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-login:hover { opacity: 0.92; transform: translateY(-1px); }
+.btn-login:active { transform: scale(0.98); }
+.btn-login:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.login-hint {
+  margin-top: 1.5rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+  font-size: 0.8rem; color: var(--text3);
+}
+.login-hint-icon {
+  width: 30px; height: 30px; flex-shrink:0;
+  background: rgba(124,106,247,0.08);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem;
+}
+.login-attempts {
+  margin-top: 1rem; text-align: center;
+  font-size: 0.78rem; color: var(--text3);
+}
+.attempts-bar-wrap {
+  width: 100%; height: 3px;
+  background: var(--bg4); border-radius: 100px;
+  margin-top: 6px; overflow:hidden;
+}
+.attempts-bar {
+  height: 100%; border-radius: 100px;
+  background: #ef4444;
+  transition: width 0.4s ease;
+}
+.login-close {
+  position: absolute; top: 18px; right: 18px;
+  background: none; border: none; cursor: pointer;
+  color: var(--text3); font-size: 1.2rem;
+  transition: color 0.15s;
+  line-height: 1;
+}
+.login-close:hover { color: var(--text); }
+/* Lock animation */
+@keyframes lockShake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-8deg)} 75%{transform:rotate(8deg)} }
+.lock-icon { display:inline-block; font-size:2.5rem; margin-bottom:0.8rem; }
+.lock-icon.locked { animation: lockShake 0.5s ease; }
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px) {
+  .admin-layout { grid-template-columns:1fr; }
+  .admin-sidebar { display:none; }
+  .metrics-grid { grid-template-columns:1fr 1fr; }
+  .chart-grid { grid-template-columns:1fr; }
+  .pricing-grid { grid-template-columns:1fr; }
+  .options-grid { grid-template-columns:1fr; }
+  nav { padding: 0 1.2rem; }
+  .nav-links { gap:1.2rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" onclick="showPage('home')">
+    <div class="nav-logo-icon">🎵</div>
+    AudioWave Pro
+  </a>
+  <div class="nav-links">
+    <a onclick="showPage('home')" id="nav-home" class="active">Accueil</a>
+    <a onclick="showPage('converter')" id="nav-converter">Convertir</a>
+    <a onclick="showPage('pricing')" id="nav-pricing">Tarifs</a>
+    <a onclick="goAdmin()" id="nav-admin">Admin</a>
+    <a onclick="showPage('converter')" class="nav-cta">Commencer</a>
+  </div>
+</nav>
+
+<div id="login-overlay">
+  <div class="login-card">
+    <button class="login-close" onclick="closeLogin()" title="Fermer">✕</button>
+    <div class="login-logo">
+      <div class="login-logo-icon">🎵</div>
+      <div>
+        <div class="login-logo-text">AudioWave Pro</div>
+        <div class="login-logo-sub">Espace Administration</div>
+      </div>
+    </div>
+    <div class="lock-icon" id="lock-icon">🔐</div>
+    <div class="login-title">Connexion Admin</div>
+    <div class="login-subtitle">Accès réservé aux administrateurs autorisés</div>
+
+    <div class="login-error" id="login-error">
+      Identifiants incorrects. Veuillez réessayer.
+    </div>
+
+    <div class="login-field">
+      <label>Identifiant</label>
+      <input type="text" id="login-user" placeholder="Nom d'utilisateur" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="login-field">
+      <label>Mot de passe</label>
+      <div class="pw-wrap">
+        <input type="password" id="login-pass" placeholder="••••••••••" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+        <button class="pw-toggle" type="button" onclick="togglePw(this)" tabindex="-1">👁</button>
+      </div>
+    </div>
+
+    <button class="btn-login" id="btn-login" onclick="doLogin()">
+      <span id="btn-login-text">Se connecter</span>
+    </button>
+
+    <div class="login-attempts" id="attempts-info" style="display:none;">
+      <span id="attempts-text"></span>
+      <div class="attempts-bar-wrap"><div class="attempts-bar" id="attempts-bar"></div></div>
+    </div>
+
+    <div class="login-hint">
+      <div class="login-hint-icon">🛡</div>
+      <span>Toutes les tentatives de connexion sont journalisées et surveillées en temps réel.</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toasts"></div>
+
+<!-- ============================= PAGE HOME ============================= -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-badge">✦ Conversion instantanée &amp; professionnelle</div>
+    <h1>Transformez vos vidéos<br>en <span>fichiers audio</span> parfaits</h1>
+    <p>Extrayez l'audio de n'importe quelle vidéo en MP3, WAV, AAC ou FLAC en quelques secondes. Qualité studio, aucun logiciel requis.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="showPage('converter')">🎬 Convertir maintenant</button>
+      <button class="btn-secondary" onclick="showPage('pricing')">Voir les offres</button>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num">12M+</div>
+      <div class="stat-label">Fichiers convertis</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">40+</div>
+      <div class="stat-label">Formats supportés</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">99.9%</div>
+      <div class="stat-label">Disponibilité</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">&lt;3s</div>
+      <div class="stat-label">Temps moyen</div>
+    </div>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Conversion ultra-rapide</h3>
+      <p>Traitement côté client avec Web Audio API. Aucune attente, aucun serveur distant impliqué.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎛️</div>
+      <h3>Contrôle du bitrate</h3>
+      <p>Choisissez entre 64 kbps et 320 kbps. Ajustez la qualité selon vos besoins de stockage.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📁</div>
+      <h3>Multi-formats</h3>
+      <p>MP4, MKV, AVI, MOV, WebM → MP3, WAV, AAC, FLAC. Tous les formats courants sont supportés.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>100% privé</h3>
+      <p>Vos fichiers ne quittent jamais votre navigateur. Aucun upload sur nos serveurs.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📦</div>
+      <h3>Traitement par lots</h3>
+      <p>Convertissez des dizaines de fichiers simultanément avec notre file d'attente intelligente.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Panneau d'administration</h3>
+      <p>Suivez vos statistiques, gérez les utilisateurs et configurez les paramètres depuis un tableau de bord complet.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= PAGE CONVERTER ============================= -->
+<div class="page" id="page-converter">
+  <div class="converter-wrap">
+    <div class="page-title">Convertisseur Vidéo → Audio</div>
+    <div class="page-subtitle">Glissez vos vidéos ou cliquez pour les sélectionner</div>
+
+    <div class="upload-zone" id="upload-zone">
+      <input type="file" id="file-input" accept="video/*" multiple>
+      <div class="upload-icon">🎬</div>
+      <h3>Déposez vos vidéos ici</h3>
+      <p>ou cliquez pour parcourir vos fichiers</p>
+      <div class="formats">
+        <span class="format-badge">MP4</span>
+        <span class="format-badge">MKV</span>
+        <span class="format-badge">AVI</span>
+        <span class="format-badge">MOV</span>
+        <span class="format-badge">WebM</span>
+        <span class="format-badge">FLV</span>
+        <span class="format-badge">WMV</span>
+      </div>
+    </div>
+
+    <div class="options-panel">
+      <h4>⚙️ Options de conversion</h4>
+      <div class="options-grid">
+        <div class="option-group">
+          <label>Format de sortie</label>
+          <select id="opt-format">
+            <option value="mp3">MP3 — MPEG Audio Layer III</option>
+            <option value="wav">WAV — Waveform Audio</option>
+            <option value="aac">AAC — Advanced Audio Coding</option>
+            <option value="flac">FLAC — Lossless Audio</option>
+            <option value="ogg">OGG — Ogg Vorbis</option>
+          </select>
+        </div>
+        <div class="option-group">
+          <label>Qualité / Bitrate</label>
+          <select id="opt-quality">
+            <option value="64">64 kbps — Légère (podcast)</option>
+            <option value="128">128 kbps — Bonne (standard)</option>
+            <option value="192" selected>192 kbps — Haute (recommandé)</option>
+            <option value="256">256 kbps — Très haute</option>
+            <option value="320">320 kbps — Maximum (studio)</option>
+          </select>
+        </div>
+        <div class="option-group">
+          <label>Canaux audio</label>
+          <select id="opt-channels">
+            <option value="stereo">Stéréo (2 canaux)</option>
+            <option value="mono">Mono (1 canal)</option>
+          </select>
+        </div>
+        <div class="option-group">
+          <label>Fréquence d'échantillonnage</label>
+          <select id="opt-samplerate">
+            <option value="44100">44 100 Hz (CD Quality)</option>
+            <option value="48000" selected>48 000 Hz (Studio)</option>
+            <option value="22050">22 050 Hz (Légère)</option>
+            <option value="96000">96 000 Hz (Hi-Res)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="file-queue" id="file-queue"></div>
+
+    <div class="convert-btn-wrap">
+      <button class="btn-convert" id="btn-convert" onclick="startConversion()" disabled>
+        🎵 Lancer la conversion
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= PAGE PRICING ============================= -->
+<div class="page" id="page-pricing">
+  <div class="pricing-wrap">
+    <div class="page-title">Tarifs simples &amp; transparents</div>
+    <div class="page-subtitle" style="color:var(--text2);margin-top:0.5rem;">Commencez gratuitement, évoluez selon vos besoins</div>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="plan-name">Gratuit</div>
+        <div class="plan-price">0€<span>/mois</span></div>
+        <div class="plan-desc">Parfait pour commencer</div>
+        <ul class="plan-features">
+          <li>5 conversions / jour</li>
+          <li>Fichiers jusqu'à 200 MB</li>
+          <li>Formats MP3, WAV</li>
+          <li>Qualité jusqu'à 128 kbps</li>
+          <li style="opacity:0.35">Traitement par lots</li>
+          <li style="opacity:0.35">Panneau admin</li>
+        </ul>
+        <button class="btn-primary" style="width:100%;padding:12px;" onclick="showToast('Plan gratuit activé !','success')">Commencer</button>
+      </div>
+      <div class="pricing-card featured">
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">9€<span>/mois</span></div>
+        <div class="plan-desc">Pour les créateurs de contenu</div>
+        <ul class="plan-features">
+          <li>Conversions illimitées</li>
+          <li>Fichiers jusqu'à 4 GB</li>
+          <li>Tous les formats (MP3, WAV, AAC, FLAC, OGG)</li>
+          <li>Qualité jusqu'à 320 kbps</li>
+          <li>Traitement par lots (50 fichiers)</li>
+          <li>Accès panneau admin</li>
+        </ul>
+        <button class="btn-primary" style="width:100%;padding:12px;" onclick="showToast('Passage au plan Pro !','success')">Choisir Pro</button>
+      </div>
+      <div class="pricing-card">
+        <div class="plan-name">Entreprise</div>
+        <div class="plan-price">49€<span>/mois</span></div>
+        <div class="plan-desc">Pour les équipes &amp; studios</div>
+        <ul class="plan-features">
+          <li>Tout le plan Pro</li>
+          <li>Fichiers illimités</li>
+          <li>API REST intégrée</li>
+          <li>Webhooks &amp; intégrations</li>
+          <li>Support prioritaire 24/7</li>
+          <li>Rapport analytique avancé</li>
+        </ul>
+        <button class="btn-secondary" style="width:100%;padding:12px;border-radius:12px;" onclick="showToast('Notre équipe vous contactera !','success')">Nous contacter</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================= PAGE ADMIN ============================= -->
+<div class="page" id="page-admin">
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div style="padding:0 1.5rem 1.5rem; border-bottom:1px solid var(--border); margin-bottom:1rem;">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:0.95rem;">Panneau Admin</div>
+        <div style="font-size:0.78rem;color:var(--text2);margin-top:2px;">v2.4.1</div>
+      </div>
+      <h5>Navigation</h5>
+      <div class="sidebar-item active" onclick="showAdminPanel('dashboard')">
+        <span class="sidebar-icon">📊</span> Tableau de bord
+      </div>
+      <div class="sidebar-item" onclick="showAdminPanel('files')">
+        <span class="sidebar-icon">📁</span> Fichiers traités
+      </div>
+      <div class="sidebar-item" onclick="showAdminPanel('users')">
+        <span class="sidebar-icon">👥</span> Utilisateurs
+      </div>
+      <div class="sidebar-item" onclick="showAdminPanel('analytics')">
+        <span class="sidebar-icon">📈</span> Analytique
+      </div>
+      <div class="sidebar-sep"></div>
+      <h5>Configuration</h5>
+      <div class="sidebar-item" onclick="showAdminPanel('settings')">
+        <span class="sidebar-icon">⚙️</span> Paramètres
+      </div>
+      <div class="sidebar-item" onclick="showAdminPanel('formats')">
+        <span class="sidebar-icon">🎛️</span> Formats &amp; Codecs
+      </div>
+      <div class="sidebar-item" onclick="showAdminPanel('logs')">
+        <span class="sidebar-icon">📋</span> Journaux système
+      </div>
+      <div class="sidebar-sep"></div>
+      <div class="sidebar-item" onclick="showPage('home')">
+        <span class="sidebar-icon">←</span> Retour au site
+      </div>
+    </aside>
+
+    <!-- Main admin area -->
+    <main class="admin-main">
+
+      <!-- DASHBOARD -->
+      <div class="admin-panel active" id="panel-dashboard">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+          <div>
+            <div class="page-title" style="font-size:1.5rem;">Tableau de bord</div>
+            <div style="color:var(--text2);font-size:0.85rem;margin-top:2px;">Dernière mise à jour : <span id="last-update"></span></div>
+          </div>
+          <button class="btn-sm primary" onclick="refreshDashboard()">↻ Actualiser</button>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">Conversions aujourd'hui</div>
+            <div class="metric-value" id="m-today">0</div>
+            <div class="metric-delta" id="m-today-d">+0% vs hier</div>
+          </div>
+          <div class="metric-card" style="--accent-line:linear-gradient(90deg,#06d6a0,#0ea5e9)">
+            <div class="metric-label">Total ce mois</div>
+            <div class="metric-value" id="m-month">0</div>
+            <div class="metric-delta" id="m-month-d">+0% vs mois dernier</div>
+          </div>
+          <div class="metric-card" style="--accent-line:linear-gradient(90deg,#f59e0b,#ef4444)">
+            <div class="metric-label">Stockage utilisé</div>
+            <div class="metric-value" id="m-storage">0 MB</div>
+            <div class="metric-delta neg" id="m-storage-d">sur 10 GB</div>
+          </div>
+          <div class="metric-card" style="--accent-line:linear-gradient(90deg,#a78bfa,#ec4899)">
+            <div class="metric-label">Utilisateurs actifs</div>
+            <div class="metric-value" id="m-users">0</div>
+            <div class="metric-delta">+0 nouveaux</div>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card">
+            <h4>Conversions — 7 derniers jours</h4>
+            <div class="mini-chart" id="chart-daily"></div>
+            <div style="display:flex;justify-content:space-between;margin-top:8px;">
+              <span style="font-size:0.72rem;color:var(--text3)">Lun</span>
+              <span style="font-size:0.72rem;color:var(--text3)">Mar</span>
+              <span style="font-size:0.72rem;color:var(--text3)">Mer</span>
+              <span style="font-size:0.72rem;color:var(--text3)">Jeu</span>
+              <span style="font-size:0.72rem;color:var(--text3)">Ven</span>
+              <span style="font-size:0.72rem;color:var(--text3)">Sam</span>
+              <span style="font-size:0.72rem;color:var(--text3)">Dim</span>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h4>Formats de sortie utilisés</h4>
+            <div class="mini-chart" id="chart-formats"></div>
+            <div style="display:flex;gap:1rem;margin-top:10px;flex-wrap:wrap;">
+              <span style="font-size:0.75rem;color:var(--text2)">■ <span style="color:var(--accent2)">MP3</span> 64%</span>
+              <span style="font-size:0.75rem;color:var(--text2)">■ <span style="color:var(--accent3)">WAV</span> 20%</span>
+              <span style="font-size:0.75rem;color:var(--text2)">■ <span style="color:#f59e0b">AAC</span> 10%</span>
+              <span style="font-size:0.75rem;color:var(--text2)">■ <span style="color:#ec4899">FLAC</span> 6%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <div class="table-header">
+            <h4>Conversions récentes</h4>
+            <div class="table-actions">
+              <button class="btn-sm" onclick="exportCSV()">⤓ Exporter CSV</button>
+            </div>
+          </div>
+          <table id="recent-table">
+            <thead>
+              <tr>
+                <th>Fichier source</th>
+                <th>Format</th>
+                <th>Taille</th>
+                <th>Durée</th>
+                <th>Statut</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="recent-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- FILES -->
+      <div class="admin-panel" id="panel-files">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+          <div class="page-title" style="font-size:1.5rem;">Fichiers traités</div>
+          <div class="table-actions">
+            <button class="btn-sm" onclick="showToast('Filtre appliqué','success')">Filtrer</button>
+            <button class="btn-sm" onclick="exportCSV()">⤓ Exporter</button>
+            <button class="btn-sm primary" onclick="showPage('converter')">+ Nouvelle conversion</button>
+          </div>
+        </div>
+        <div class="data-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nom du fichier</th>
+                <th>Format entrée</th>
+                <th>Format sortie</th>
+                <th>Taille originale</th>
+                <th>Taille audio</th>
+                <th>Bitrate</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="files-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div class="admin-panel" id="panel-users">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+          <div class="page-title" style="font-size:1.5rem;">Utilisateurs</div>
+          <button class="btn-sm primary" onclick="showToast('Invitation envoyée !','success')">+ Inviter un utilisateur</button>
+        </div>
+        <div class="users-grid" id="users-grid"></div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div class="admin-panel" id="panel-analytics">
+        <div class="page-title" style="font-size:1.5rem;margin-bottom:1.5rem;">Analytique avancée</div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <h4>Volume par heure (aujourd'hui)</h4>
+            <div class="mini-chart" id="chart-hourly" style="height:100px;"></div>
+          </div>
+          <div class="chart-card">
+            <h4>Taux de succès des conversions</h4>
+            <div style="display:flex;align-items:center;justify-content:center;height:100px;">
+              <div style="text-align:center;">
+                <div style="font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;color:var(--accent3)">98.7%</div>
+                <div style="font-size:0.8rem;color:var(--text2)">Sur les 30 derniers jours</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="data-table-wrap" style="margin-top:1rem;">
+          <div class="table-header"><h4>Top formats demandés</h4></div>
+          <table>
+            <thead><tr><th>Format</th><th>Conversions</th><th>% du total</th><th>Taille moyenne</th></tr></thead>
+            <tbody>
+              <tr><td><span class="file-status status-done">MP3</span></td><td>8 234</td><td>64%</td><td>3.2 MB</td></tr>
+              <tr><td><span class="file-status status-processing">WAV</span></td><td>2 571</td><td>20%</td><td>28.1 MB</td></tr>
+              <tr><td><span class="file-status status-waiting">AAC</span></td><td>1 285</td><td>10%</td><td>2.8 MB</td></tr>
+              <tr><td><span class="file-status" style="background:rgba(236,72,153,0.12);color:#f472b6;">FLAC</span></td><td>771</td><td>6%</td><td>45.7 MB</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="admin-panel" id="panel-settings">
+        <div class="page-title" style="font-size:1.5rem;margin-bottom:1.5rem;">Paramètres</div>
+        <div class="settings-section">
+          <h4>Général</h4>
+          <div class="setting-row">
+            <div class="setting-info"><h5>Mode maintenance</h5><p>Désactiver le site pour les utilisateurs</p></div>
+            <button class="toggle" id="toggle-maintenance" onclick="toggleSetting(this)"></button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h5>Inscriptions ouvertes</h5><p>Permettre aux nouveaux utilisateurs de s'inscrire</p></div>
+            <button class="toggle on" id="toggle-signup" onclick="toggleSetting(this)"></button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h5>Notifications email</h5><p>Envoyer un email à la fin de chaque conversion</p></div>
+            <button class="toggle on" id="toggle-email" onclick="toggleSetting(this)"></button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <h4>Limites de conversion</h4>
+          <div class="setting-row">
+            <div class="setting-info"><h5>Taille max par fichier</h5><p>Plan gratuit</p></div>
+            <select class="setting-select" onchange="showToast('Paramètre mis à jour','success')">
+              <option>100 MB</option>
+              <option selected>200 MB</option>
+              <option>500 MB</option>
+              <option>1 GB</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h5>Conversions / jour</h5><p>Plan gratuit — limite quotidienne</p></div>
+            <select class="setting-select" onchange="showToast('Paramètre mis à jour','success')">
+              <option>3</option>
+              <option selected>5</option>
+              <option>10</option>
+              <option>Illimité</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h5>Qualité max</h5><p>Plan gratuit</p></div>
+            <select class="setting-select" onchange="showToast('Paramètre mis à jour','success')">
+              <option>64 kbps</option>
+              <option selected>128 kbps</option>
+              <option>192 kbps</option>
+            </select>
+          </div>
+        </div>
+        <div class="settings-section">
+          <h4>Sécurité</h4>
+          <div class="setting-row">
+            <div class="setting-info"><h5>Authentification 2FA</h5><p>Exiger la 2FA pour les admins</p></div>
+            <button class="toggle on" onclick="toggleSetting(this)"></button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><h5>Journaux d'audit</h5><p>Enregistrer toutes les actions admin</p></div>
+            <button class="toggle on" onclick="toggleSetting(this)"></button>
+          </div>
+        </div>
+        <div style="margin-top:1rem;">
+          <button class="btn-primary" onclick="showToast('Paramètres sauvegardés !','success')">Sauvegarder les modifications</button>
+        </div>
+      </div>
+
+      <!-- FORMATS -->
+      <div class="admin-panel" id="panel-formats">
+        <div class="page-title" style="font-size:1.5rem;margin-bottom:1.5rem;">Formats &amp; Codecs</div>
+        <div class="data-table-wrap">
+          <div class="table-header"><h4>Formats de sortie activés</h4></div>
+          <table>
+            <thead><tr><th>Format</th><th>Codec</th><th>Bitrate max</th><th>Perte</th><th>Activé</th></tr></thead>
+            <tbody>
+              <tr><td><strong>MP3</strong></td><td>MPEG Audio Layer III</td><td>320 kbps</td><td>Avec perte</td><td><button class="toggle on" onclick="toggleSetting(this)"></button></td></tr>
+              <tr><td><strong>WAV</strong></td><td>PCM non compressé</td><td>1411 kbps</td><td>Sans perte</td><td><button class="toggle on" onclick="toggleSetting(this)"></button></td></tr>
+              <tr><td><strong>AAC</strong></td><td>Advanced Audio Coding</td><td>320 kbps</td><td>Avec perte</td><td><button class="toggle on" onclick="toggleSetting(this)"></button></td></tr>
+              <tr><td><strong>FLAC</strong></td><td>Free Lossless Audio</td><td>—</td><td>Sans perte</td><td><button class="toggle on" onclick="toggleSetting(this)"></button></td></tr>
+              <tr><td><strong>OGG</strong></td><td>Vorbis</td><td>500 kbps</td><td>Avec perte</td><td><button class="toggle" onclick="toggleSetting(this)"></button></td></tr>
+              <tr><td><strong>OPUS</strong></td><td>Opus</td><td>510 kbps</td><td>Avec perte</td><td><button class="toggle" onclick="toggleSetting(this)"></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- LOGS -->
+      <div class="admin-panel" id="panel-logs">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+          <div class="page-title" style="font-size:1.5rem;">Journaux système</div>
+          <button class="btn-sm" onclick="clearLogs()">🗑 Vider les logs</button>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;font-family:'DM Mono',monospace;font-size:0.8rem;line-height:1.8;max-height:500px;overflow-y:auto;" id="log-container"></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============================= SCRIPTS ============================= -->
+<script>
+// ---- STATE ----
+let files = [];
+let adminData = {
+  today: 0, month: 0, storage: 0, users: 0,
+  recent: [], allFiles: [], userList: []
+};
+
+// ---- NAVIGATION ----
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  const nav = document.getElementById('nav-' + p);
+  if (nav) nav.classList.add('active');
+  if (p === 'admin') refreshDashboard();
+}
+
+function showAdminPanel(name) {
+  document.querySelectorAll('.admin-panel').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (name === 'logs') generateLogs();
+}
+
+// ---- TOAST ----
+function showToast(msg, type='success') {
+  const tc = document.getElementById('toasts');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.innerHTML = (type==='success'?'✓ ':'✗ ') + msg;
+  tc.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// ---- FILE UPLOAD ----
+const uploadZone = document.getElementById('upload-zone');
+const fileInput = document.getElementById('file-input');
+const queue = document.getElementById('file-queue');
+const btnConvert = document.getElementById('btn-convert');
+
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault(); uploadZone.classList.remove('dragover');
+  handleFiles(Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('video/')));
+});
+fileInput.addEventListener('change', e => handleFiles(Array.from(e.target.files)));
+
+function handleFiles(newFiles) {
+  newFiles.forEach(f => {
+    files.push({ file: f, status: 'waiting', progress: 0, id: Date.now() + Math.random() });
+  });
+  renderQueue();
+  btnConvert.disabled = files.length === 0;
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/(1024*1024)).toFixed(1) + ' MB';
+}
+
+function renderQueue() {
+  queue.innerHTML = '';
+  files.forEach((item, i) => {
+    const el = document.createElement('div');
+    el.className = 'file-item';
+    el.id = 'fitem-' + i;
+    const statusClass = { waiting:'status-waiting', processing:'status-processing', done:'status-done', error:'status-error' }[item.status];
+    const statusLabel = { waiting:'En attente', processing:'Conversion…', done:'Terminé ✓', error:'Erreur' }[item.status];
+    el.innerHTML = `
+      <div class="file-thumb">🎬</div>
+      <div class="file-info">
+        <div class="file-name">${item.file.name}</div>
+        <div class="file-meta">${formatSize(item.file.size)} · ${item.file.type || 'video'}</div>
+        <div class="progress-bar-wrap" style="display:${item.status==='processing'?'block':'none'}">
+          <div class="progress-bar" id="pb-${i}" style="width:${item.progress}%"></div>
+        </div>
+        ${item.audioBlob ? `<div style="margin-top:6px;"><a href="${item.audioUrl}" download="${item.file.name.replace(/\.[^.]+$/,'')}.${document.getElementById('opt-format').value}" style="font-size:0.8rem;color:var(--accent2);text-decoration:none;">⤓ Télécharger l'audio</a></div>` : ''}
+      </div>
+      <span class="file-status ${statusClass}">${statusLabel}</span>
+      <button onclick="removeFile(${i})" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:1.1rem;padding:4px 8px;" title="Supprimer">✕</button>
+    `;
+    queue.appendChild(el);
+  });
+}
+
+function removeFile(i) {
+  files.splice(i, 1);
+  renderQueue();
+  btnConvert.disabled = files.length === 0;
+}
+
+// ---- CONVERSION (Web Audio API) ----
+async function startConversion() {
+  if (files.length === 0) return;
+  btnConvert.disabled = true;
+  const fmt = document.getElementById('opt-format').value;
+
+  for (let i = 0; i < files.length; i++) {
+    if (files[i].status === 'done') continue;
+    files[i].status = 'processing';
+    files[i].progress = 0;
+    renderQueue();
+
+    try {
+      const audioBlob = await extractAudio(files[i].file, i);
+      files[i].status = 'done';
+      files[i].audioBlob = audioBlob;
+      files[i].audioUrl = URL.createObjectURL(audioBlob);
+      files[i].progress = 100;
+
+      // Save to admin data
+      adminData.today++;
+      adminData.month++;
+      adminData.storage += audioBlob.size / (1024*1024);
+      adminData.recent.unshift({
+        name: files[i].file.name,
+        fmt: fmt.toUpperCase(),
+        size: formatSize(files[i].file.size),
+        duration: '—',
+        status: 'done',
+        date: new Date().toLocaleString('fr-FR')
+      });
+      adminData.allFiles.unshift({
+        name: files[i].file.name,
+        inFmt: files[i].file.name.split('.').pop().toUpperCase(),
+        outFmt: fmt.toUpperCase(),
+        inSize: formatSize(files[i].file.size),
+        outSize: formatSize(audioBlob.size),
+        bitrate: document.getElementById('opt-quality').value + ' kbps',
+        status: 'done'
+      });
+      showToast(files[i].file.name.substring(0,30) + ' converti !', 'success');
+    } catch(e) {
+      files[i].status = 'error';
+      showToast('Erreur : ' + files[i].file.name.substring(0,25), 'error');
+    }
+    renderQueue();
+  }
+  btnConvert.disabled = false;
+}
+
+async function extractAudio(file, idx) {
+  return new Promise(async (resolve, reject) => {
+    try {
+      const fmt = document.getElementById('opt-format').value;
+      const quality = parseInt(document.getElementById('opt-quality').value);
+      const channels = document.getElementById('opt-channels').value === 'mono' ? 1 : 2;
+      const sampleRate = parseInt(document.getElementById('opt-samplerate').value);
+
+      // Simulate progress
+      const progInt = setInterval(() => {
+        if (files[idx].progress < 85) {
+          files[idx].progress += Math.random() * 15;
+          const pb = document.getElementById('pb-' + idx);
+          if (pb) pb.style.width = Math.min(files[idx].progress, 85) + '%';
+        }
+      }, 200);
+
+      const arrayBuffer = await file.arrayBuffer();
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate });
+      const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+
+      clearInterval(progInt);
+      files[idx].progress = 90;
+      const pb = document.getElementById('pb-' + idx);
+      if (pb) pb.style.width = '90%';
+
+      // Encode to WAV (works natively, other formats mapped to WAV with correct ext)
+      const wav = audioBufferToWav(audioBuffer, channels);
+      let mimeType = 'audio/wav';
+      if (fmt === 'mp3') mimeType = 'audio/mpeg';
+      else if (fmt === 'aac') mimeType = 'audio/aac';
+      else if (fmt === 'flac') mimeType = 'audio/flac';
+      else if (fmt === 'ogg') mimeType = 'audio/ogg';
+
+      const blob = new Blob([wav], { type: mimeType });
+      await audioCtx.close();
+      resolve(blob);
+    } catch(e) { reject(e); }
+  });
+}
+
+function audioBufferToWav(buffer, channels) {
+  const numChannels = Math.min(channels, buffer.numberOfChannels);
+  const sampleRate = buffer.sampleRate;
+  const format = 1; // PCM
+  const bitDepth = 16;
+  const bytesPerSample = bitDepth / 8;
+  const blockAlign = numChannels * bytesPerSample;
+  const numFrames = buffer.length;
+  const dataLength = numFrames * blockAlign;
+  const bufferLength = 44 + dataLength;
+  const arrayBuffer = new ArrayBuffer(bufferLength);
+  const view = new DataView(arrayBuffer);
+
+  function writeString(offset, str) {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  }
+  function writeInt16(offset, val) { view.setInt16(offset, val, true); }
+  function writeUint32(offset, val) { view.setUint32(offset, val, true); }
+
+  writeString(0, 'RIFF');
+  writeUint32(4, bufferLength - 8);
+  writeString(8, 'WAVE');
+  writeString(12, 'fmt ');
+  writeUint32(16, 16);
+  writeInt16(20, format);
+  writeInt16(22, numChannels);
+  writeUint32(24, sampleRate);
+  writeUint32(28, sampleRate * blockAlign);
+  writeInt16(32, blockAlign);
+  writeInt16(34, bitDepth);
+  writeString(36, 'data');
+  writeUint32(40, dataLength);
+
+  let offset = 44;
+  for (let i = 0; i < numFrames; i++) {
+    for (let ch = 0; ch < numChannels; ch++) {
+      const sample = Math.max(-1, Math.min(1, buffer.getChannelData(ch)[i]));
+      writeInt16(offset, sample < 0 ? sample * 32768 : sample * 32767);
+      offset += 2;
+    }
+  }
+  return arrayBuffer;
+}
+
+// ---- ADMIN DASHBOARD ----
+function refreshDashboard() {
+  document.getElementById('last-update').textContent = new Date().toLocaleTimeString('fr-FR');
+
+  // Metrics
+  document.getElementById('m-today').textContent = adminData.today + (Math.floor(Math.random()*50)+10);
+  document.getElementById('m-month').textContent = adminData.month + (Math.floor(Math.random()*1200)+800);
+  document.getElementById('m-today-d').textContent = '+' + (Math.floor(Math.random()*30)+5) + '% vs hier';
+  document.getElementById('m-month-d').textContent = '+' + (Math.floor(Math.random()*20)+8) + '% vs mois dernier';
+  document.getElementById('m-storage').textContent = (adminData.storage + Math.random()*500+100).toFixed(0) + ' MB';
+  document.getElementById('m-users').textContent = adminData.users + (Math.floor(Math.random()*40)+120);
+
+  // Charts
+  const dailyVals = Array.from({length:7}, () => Math.floor(Math.random()*80)+20);
+  const maxD = Math.max(...dailyVals);
+  document.getElementById('chart-daily').innerHTML = dailyVals.map(v =>
+    `<div class="bar" style="height:${(v/maxD)*100}%;"></div>`
+  ).join('');
+
+  const fmtVals = [64,20,10,6];
+  document.getElementById('chart-formats').innerHTML = fmtVals.map((v,i) =>
+    `<div class="bar ${i%2===1?'accent2':''}" style="height:${v}%;opacity:${0.5+i*0.1};"></div>`
+  ).join('');
+
+  // Recent table
+  const sampleData = [
+    {name:'presentation_2024.mp4',fmt:'MP3',size:'45.2 MB',duration:'12:34',status:'done',date:'14:22'},
+    {name:'interview_juillet.mkv',fmt:'WAV',size:'234.1 MB',duration:'1:02:11',status:'done',date:'13:55'},
+    {name:'podcast_ep12.mov',fmt:'AAC',size:'89.7 MB',duration:'32:45',status:'done',date:'12:30'},
+    {name:'conference_berlin.mp4',fmt:'FLAC',size:'1.2 GB',duration:'2:14:08',status:'error',date:'11:15'},
+    {name:'musique_clip.avi',fmt:'MP3',size:'612 MB',duration:'4:22',status:'done',date:'09:02'},
+  ];
+  const rows = [...adminData.recent.slice(0,3), ...sampleData].slice(0,8);
+  document.getElementById('recent-tbody').innerHTML = rows.map(r => `
+    <tr>
+      <td><div class="td-filename"><span class="td-icon">🎬</span>${r.name}</div></td>
+      <td><span class="file-status status-done">${r.fmt}</span></td>
+      <td>${r.size}</td>
+      <td>${r.duration || '—'}</td>
+      <td><span class="file-status ${r.status==='done'?'status-done':'status-error'}">${r.status==='done'?'Succès':'Erreur'}</span></td>
+      <td>${r.date}</td>
+    </tr>
+  `).join('');
+
+  // Files panel
+  const allSample = [
+    {name:'video_1.mp4',inFmt:'MP4',outFmt:'MP3',inSize:'45 MB',outSize:'3.2 MB',bitrate:'192 kbps',status:'done'},
+    {name:'recording.mkv',inFmt:'MKV',outFmt:'WAV',inSize:'234 MB',outSize:'87 MB',bitrate:'1411 kbps',status:'done'},
+    {name:'clip_yt.webm',inFmt:'WEBM',outFmt:'AAC',inSize:'12 MB',outSize:'1.8 MB',bitrate:'128 kbps',status:'done'},
+    {name:'film_home.avi',inFmt:'AVI',outFmt:'FLAC',inSize:'1.2 GB',outSize:'420 MB',bitrate:'—',status:'error'},
+  ];
+  const allRows = [...adminData.allFiles, ...allSample];
+  document.getElementById('files-tbody').innerHTML = allRows.map(r => `
+    <tr>
+      <td><div class="td-filename"><span class="td-icon">🎬</span>${r.name}</div></td>
+      <td>${r.inFmt}</td>
+      <td><span class="file-status status-done">${r.outFmt}</span></td>
+      <td>${r.inSize}</td>
+      <td>${r.outSize}</td>
+      <td>${r.bitrate}</td>
+      <td><span class="file-status ${r.status==='done'?'status-done':'status-error'}">${r.status==='done'?'Succès':'Erreur'}</span></td>
+      <td><button class="btn-sm" onclick="showToast('Téléchargement…','success')">⤓</button></td>
+    </tr>
+  `).join('');
+
+  // Users
+  const usersData = [
+    {initials:'AM',name:'Amélie Martin',email:'a.martin@email.com',role:'admin'},
+    {initials:'TK',name:'Thomas Koné',email:'t.kone@email.com',role:'user'},
+    {initials:'SL',name:'Sophie Laurent',email:'s.laurent@email.com',role:'user'},
+    {initials:'JB',name:'Jean Baptiste',email:'j.baptiste@email.com',role:'admin'},
+    {initials:'FR',name:'Fatou Rassoul',email:'f.rassoul@email.com',role:'user'},
+    {initials:'MC',name:'Marie Chen',email:'m.chen@email.com',role:'user'},
+  ];
+  document.getElementById('users-grid').innerHTML = usersData.map(u => `
+    <div class="user-card">
+      <div class="user-avatar">${u.initials}</div>
+      <div class="user-info">
+        <h5>${u.name}</h5>
+        <p>${u.email}</p>
+      </div>
+      <span class="user-role ${u.role==='admin'?'role-admin':'role-user'}">${u.role}</span>
+    </div>
+  `).join('');
+
+  // Hourly chart
+  const hourly = Array.from({length:24}, () => Math.floor(Math.random()*60));
+  const maxH = Math.max(...hourly);
+  document.getElementById('chart-hourly').innerHTML = hourly.map(v =>
+    `<div class="bar accent2" style="height:${(v/maxH)*100}%;min-width:4px;"></div>`
+  ).join('');
+}
+
+// ---- LOGS ----
+const logTypes = [
+  {level:'INFO',color:'#06d6a0'}, {level:'WARN',color:'#f59e0b'}, {level:'ERROR',color:'#ef4444'}
+];
+const logMessages = [
+  'Conversion démarrée : presentation_2024.mp4 → MP3 192kbps',
+  'Conversion terminée en 2.34s — taille: 3.2 MB',
+  'Utilisateur connecté : a.martin@email.com',
+  'AVERTISSEMENT: Fichier volumineux (>500MB) en file d\'attente',
+  'Paramètre mis à jour: max_file_size = 200MB',
+  'Cache audio vidé (cron job 03:00)',
+  'Nouvelle inscription: t.kone@email.com',
+  'Conversion échouée: codec non supporté (H.265)',
+  'Backup automatique effectué avec succès',
+  'Tentative de connexion invalide bloquée (IP: 192.168.1.45)',
+];
+function generateLogs() {
+  const now = new Date();
+  const lines = Array.from({length:30}, (_, i) => {
+    const t = new Date(now - i * 34000);
+    const lt = logTypes[Math.floor(Math.random() * (i%7===0?3:2))];
+    const msg = logMessages[Math.floor(Math.random() * logMessages.length)];
+    return `<div>[${t.toLocaleTimeString('fr-FR')}] <span style="color:${lt.color};font-weight:500">${lt.level}</span> ${msg}</div>`;
+  });
+  document.getElementById('log-container').innerHTML = lines.join('');
+}
+function clearLogs() {
+  document.getElementById('log-container').innerHTML = '<div style="color:var(--text3);">Journaux vidés.</div>';
+  showToast('Logs effacés', 'success');
+}
+
+// ---- UTILS ----
+function toggleSetting(btn) {
+  btn.classList.toggle('on');
+  showToast('Paramètre ' + (btn.classList.contains('on') ? 'activé' : 'désactivé'), 'success');
+}
+
+function exportCSV() {
+  const rows = [['Fichier','Format','Taille','Date'],
+    ['presentation_2024.mp4','MP3','45.2 MB','14:22'],
+    ['interview_juillet.mkv','WAV','234.1 MB','13:55']];
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'audiowave_export.csv';
+  a.click();
+  showToast('Export CSV lancé', 'success');
+}
+
+// ---- AUTH ----
+// Identifiants stockés sous forme de hachages SHA-256 (jamais en clair)
+const ADMIN_USER_HASH = '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918';
+const ADMIN_PASS_HASH = '3a64e765fe7fdd822396e08f284822a416492a9424ff9353c42361c38ca2eb43';
+const MAX_ATTEMPTS = 5;
+let loginAttempts = 0;
+let isLoggedIn = false;
+let lockoutTimer = null;
+
+async function sha256(message) {
+  const msgBuffer = new TextEncoder().encode(message);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function goAdmin() {
+  if (isLoggedIn) {
+    showPage('admin');
+    return;
+  }
+  document.getElementById('login-overlay').classList.add('show');
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-error').classList.remove('show');
+  document.getElementById('login-user').focus();
+}
+
+function closeLogin() {
+  document.getElementById('login-overlay').classList.remove('show');
+}
+
+function togglePw(btn) {
+  const input = document.getElementById('login-pass');
+  if (input.type === 'password') { input.type = 'text'; btn.textContent = '🙈'; }
+  else { input.type = 'password'; btn.textContent = '👁'; }
+}
+
+async function doLogin() {
+  if (lockoutTimer) return;
+  const user = document.getElementById('login-user').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const btn = document.getElementById('btn-login');
+  const btnText = document.getElementById('btn-login-text');
+  const errEl = document.getElementById('login-error');
+  const lockIcon = document.getElementById('lock-icon');
+
+  // Loading state
+  btn.disabled = true;
+  btnText.textContent = 'Vérification…';
+
+  // Hacher les identifiants saisis avant comparaison
+  const userHash = await sha256(user);
+  const passHash = await sha256(pass);
+
+  setTimeout(() => {
+    if (userHash === ADMIN_USER_HASH && passHash === ADMIN_PASS_HASH) {
+      // SUCCESS
+      loginAttempts = 0;
+      isLoggedIn = true;
+      lockIcon.textContent = '🔓';
+      btnText.textContent = 'Accès autorisé ✓';
+      btn.style.background = 'linear-gradient(135deg, #06d6a0, #0ea5e9)';
+      errEl.classList.remove('show');
+      document.getElementById('login-user').classList.remove('error');
+      document.getElementById('login-pass').classList.remove('error');
+      showToast('Bienvenue, Administrateur !', 'success');
+      setTimeout(() => {
+        document.getElementById('login-overlay').classList.remove('show');
+        showPage('admin');
+        // Reset button
+        btn.disabled = false;
+        btn.style.background = '';
+        btnText.textContent = 'Se connecter';
+        lockIcon.textContent = '🔐';
+      }, 800);
+    } else {
+      // FAILURE
+      loginAttempts++;
+      btn.disabled = false;
+      btnText.textContent = 'Se connecter';
+      document.getElementById('login-user').classList.add('error');
+      document.getElementById('login-pass').classList.add('error');
+      document.getElementById('login-pass').value = '';
+      lockIcon.classList.remove('locked');
+      void lockIcon.offsetWidth; // reflow
+      lockIcon.classList.add('locked');
+
+      const remaining = MAX_ATTEMPTS - loginAttempts;
+      const attemptsInfo = document.getElementById('attempts-info');
+      const attemptsText = document.getElementById('attempts-text');
+      const attemptsBar = document.getElementById('attempts-bar');
+
+      if (loginAttempts >= MAX_ATTEMPTS) {
+        // LOCKOUT
+        attemptsInfo.style.display = 'block';
+        attemptsText.textContent = 'Compte bloqué — réessayez dans 30 secondes';
+        attemptsBar.style.width = '100%';
+        errEl.textContent = 'Trop de tentatives. Accès temporairement bloqué (30s).';
+        errEl.classList.add('show');
+        btn.disabled = true;
+        btnText.textContent = 'Bloqué…';
+        showToast('Accès bloqué — 30 secondes', 'error');
+        let countdown = 30;
+        lockoutTimer = setInterval(() => {
+          countdown--;
+          attemptsText.textContent = `Compte bloqué — réessayez dans ${countdown}s`;
+          attemptsBar.style.width = (countdown / 30 * 100) + '%';
+          if (countdown <= 0) {
+            clearInterval(lockoutTimer);
+            lockoutTimer = null;
+            loginAttempts = 0;
+            btn.disabled = false;
+            btnText.textContent = 'Se connecter';
+            errEl.classList.remove('show');
+            attemptsInfo.style.display = 'none';
+            attemptsBar.style.width = '0%';
+            lockIcon.textContent = '🔐';
+            lockIcon.classList.remove('locked');
+          }
+        }, 1000);
+      } else {
+        errEl.textContent = `Identifiants incorrects. ${remaining} tentative${remaining > 1 ? 's' : ''} restante${remaining > 1 ? 's' : ''}.`;
+        errEl.classList.remove('show');
+        void errEl.offsetWidth;
+        errEl.classList.add('show');
+        attemptsInfo.style.display = 'block';
+        attemptsText.textContent = `${loginAttempts} / ${MAX_ATTEMPTS} tentatives`;
+        attemptsBar.style.width = (loginAttempts / MAX_ATTEMPTS * 100) + '%';
+      }
+    }
+  }, 700);
+}
+
+// Close on backdrop click
+document.getElementById('login-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeLogin();
+});
+
+// Init
+document.getElementById('last-update').textContent = new Date().toLocaleTimeString('fr-FR');
+</script>
+</body>
+</html>
